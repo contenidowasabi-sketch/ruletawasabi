@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -83,7 +84,6 @@
         button.spin-btn:hover { background-color: #8cff29; transform: scale(1.05); }
         button.spin-btn:disabled { background-color: #444; color: #888; box-shadow: none; cursor: not-allowed; }
 
-        /* Modal de Premio */
         .modal {
             display: none;
             position: fixed;
@@ -135,7 +135,7 @@
     </header>
 
     <div class="mascota-container">
-        <img src="mascota.png" alt="Mascota Wasabi">
+        <img src="mascota.png" alt="Mascota Wasabi" onerror="this.style.display='none'">
     </div>
 
     <div class="wheel-wrapper">
@@ -145,7 +145,6 @@
 
     <button class="spin-btn" id="spinBtn">¡GIRAR RULETA!</button>
 
-    <!-- Ventana emergente con resultado -->
     <div class="modal" id="resultModal">
         <div class="modal-content">
             <h2 id="modalTitle">¡FELICITACIONES!</h2>
@@ -156,51 +155,17 @@
     </div>
 
     <script>
-        // --- CONFIGURACIÓN DE PREMIOS INTERCALADOS Y WHATSAPP ---
         const whatsappNumber = "5493764806910";
         const segments = [
-            { 
-                lines: ["GRATINADO", "CHEDDAR & BACON", "GRATIS"], 
-                fullName: "Gratinado Cheddar y Bacon Gratis", 
-                color: "#76ff03", textColor: "#000000", win: true 
-            },
-            { 
-                lines: ["SIGUE", "PARTICIPANDO"], 
-                fullName: "Sigue Participando", 
-                color: "#1a1a1a", textColor: "#ffffff", win: false 
-            },
-            { 
-                lines: ["GRATINADO", "GARLIC & BACON", "GRATIS"], 
-                fullName: "Gratinado Garlic y Bacon Gratis", 
-                color: "#76ff03", textColor: "#000000", win: true 
-            },
-            { 
-                lines: ["SIGUE", "PARTICIPANDO"], 
-                fullName: "Sigue Participando", 
-                color: "#1a1a1a", textColor: "#ffffff", win: false 
-            },
-            { 
-                lines: ["ENVÍO", "SIN CARGO"], 
-                fullName: "Envío Sin Cargo", 
-                color: "#76ff03", textColor: "#000000", win: true 
-            },
-            { 
-                lines: ["SIGUE", "PARTICIPANDO"], 
-                fullName: "Sigue Participando", 
-                color: "#1a1a1a", textColor: "#ffffff", win: false 
-            },
-            { 
-                lines: ["GASEOSA", "DE REGALO"], 
-                fullName: "Gaseosa de Regalo", 
-                color: "#76ff03", textColor: "#000000", win: true 
-            },
-            { 
-                lines: ["SIGUE", "PARTICIPANDO"], 
-                fullName: "Sigue Participando", 
-                color: "#1a1a1a", textColor: "#ffffff", win: false 
-            }
+            { lines: ["GRATINADO", "CHEDDAR & BACON", "GRATIS"], fullName: "Gratinado Cheddar y Bacon Gratis", color: "#76ff03", textColor: "#000000", win: true },
+            { lines: ["SIGUE", "PARTICIPANDO"], fullName: "Sigue Participando", color: "#1a1a1a", textColor: "#ffffff", win: false },
+            { lines: ["GRATINADO", "GARLIC & BACON", "GRATIS"], fullName: "Gratinado Garlic y Bacon Gratis", color: "#76ff03", textColor: "#000000", win: true },
+            { lines: ["SIGUE", "PARTICIPANDO"], fullName: "Sigue Participando", color: "#1a1a1a", textColor: "#ffffff", win: false },
+            { lines: ["ENVÍO", "SIN CARGO"], fullName: "Envío Sin Cargo", color: "#76ff03", textColor: "#000000", win: true },
+            { lines: ["SIGUE", "PARTICIPANDO"], fullName: "Sigue Participando", color: "#1a1a1a", textColor: "#ffffff", win: false },
+            { lines: ["GASEOSA", "DE REGALO"], fullName: "Gaseosa de Regalo", color: "#76ff03", textColor: "#000000", win: true },
+            { lines: ["SIGUE", "PARTICIPANDO"], fullName: "Sigue Participando", color: "#1a1a1a", textColor: "#ffffff", win: false }
         ];
-        // --------------------------------------------------------
 
         const canvas = document.getElementById("wheel");
         const ctx = canvas.getContext("2d");
@@ -225,7 +190,6 @@
                 ctx.lineTo(210, 210);
                 ctx.fill();
 
-                // Línea divisoria entre gajos
                 ctx.strokeStyle = "#0b0b0b";
                 ctx.lineWidth = 2;
                 ctx.stroke();
@@ -281,3 +245,19 @@
                 const code = "WSB-" + Math.floor(100 + Math.random() * 900);
                 title.textContent = "¡GANASTE! 🍔🔥";
                 text.innerHTML = `Tu premio es:<br><strong>${prize.fullName}</strong>`;
+                codeBox.style.display = "block";
+                codeBox.textContent = `CÓDIGO: ${code}`;
+                
+                const msg = encodeURIComponent(`¡Hola Wasabi Food Truck! 🍔 Giré la ruleta en Instagram y gané: *${prize.fullName}*. Mi código es *${code}*.`);
+                waLink.href = `https://wa.me{whatsappNumber}?text=${msg}`;
+                waLink.style.display = "inline-block";
+            } else {
+                title.textContent = "¡SIGUE PARTICIPANDO! 😅";
+                text.textContent = "Esta vez no tocó premio, ¡pero te esperamos igual para probar nuestras burgers!";
+                codeBox.style.display = "none";
+                waLink.textContent = "VER MENÚ / PEDIR IGUAL";
+Usa el código con precaución.
+waLink.href = https://wa.me{whatsappNumber};
+}
+modal.style.display = "flex";
+}
