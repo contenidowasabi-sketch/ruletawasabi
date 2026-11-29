@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wasabi Food Truck - ¡Girá y Ganá!</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: #0b0b0b;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        header { margin-bottom: 12px; }
+        h1 {
+            color: #76ff03;
+            font-size: 2.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(118, 255, 3, 0.5);
+        }
+        p.sub { color: #cccccc; font-size: 1rem; margin-top: 5px; }
+        
+        .mascota-container {
+            width: 105px;
+            height: 105px;
+            margin: 8px auto;
+        }
+        .mascota-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            margin: 15px auto;
+        }
+        .pointer {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 32px solid #76ff03;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid #76ff03;
+            box-shadow: 0 0 20px rgba(118, 255, 3, 0.4);
+            transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        button.spin-btn {
+            background-color: #76ff03;
+            color: #000000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 15px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(118, 255, 3, 0.6);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        button.spin-btn:hover { background-color: #8cff29; transform: scale(1.05); }
+        button.spin-btn:disabled { background-color: #444; color: #888; box-shadow: none; cursor: not-allowed; }
+
+        /* Modal de Premio */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #161616;
+            border: 2px solid #76ff03;
+            border-radius: 16px;
+            padding: 30px 20px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 0 25px rgba(118, 255, 3, 0.3);
+        }
+        .modal h2 { color: #76ff03; font-size: 1.8rem; margin-bottom: 10px; }
+        .modal p { font-size: 1.1rem; margin-bottom: 15px; line-height: 1.4; }
+        .code-box {
+            background: #000;
+            border: 1px dashed #76ff03;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            color: #76ff03;
+            margin-bottom: 20px;
+        }
+        .wa-btn {
+            display: inline-block;
+            background-color: #25D366;
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>WASABI FOOD TRUCK</h1>
+        <p class="sub">¡Girá la ruleta y ganá premios en tu pedido!</p>
+    </header>
+
+    <div class="mascota-container">
+        <img src="mascota.png" alt="Mascota Wasabi">
+    </div>
+
+    <div class="wheel-wrapper">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="420" height="420"></canvas>
+    </div>
+
+    <button class="spin-btn" id="spinBtn">¡GIRAR RULETA!</button>
+
+    <!-- Ventana emergente con resultado -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">¡FELICITACIONES!</h2>
+            <p id="modalText">Ganaste un premio</p>
+            <div class="code-box" id="prizeCode">CÓDIGO: WSB-000</div>
+            <a href="#" target="_blank" class="wa-btn" id="waLink">RECLAMAR POR WHATSAPP</a>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN DE PREMIOS INTERCALADOS Y WHATSAPP ---
+        const whatsappNumber = "5493764806910";
+        const segments = [
+            { 
+                lines: ["GRATINADO", "CHEDDAR & BACON", "GRATIS"], 
+                fullName: "Gratinado Cheddar y Bacon Gratis", 
+                color: "#76ff03", textColor: "#000000", win: true 
+            },
+            { 
+                lines: ["SIGUE", "PARTICIPANDO"], 
+                fullName: "Sigue Participando", 
+                color: "#1a1a1a", textColor: "#ffffff", win: false 
+            },
+            { 
+                lines: ["GRATINADO", "GARLIC & BACON", "GRATIS"], 
+                fullName: "Gratinado Garlic y Bacon Gratis", 
+                color: "#76ff03", textColor: "#000000", win: true 
+            },
+            { 
+                lines: ["SIGUE", "PARTICIPANDO"], 
+                fullName: "Sigue Participando", 
+                color: "#1a1a1a", textColor: "#ffffff", win: false 
+            },
+            { 
+                lines: ["ENVÍO", "SIN CARGO"], 
+                fullName: "Envío Sin Cargo", 
+                color: "#76ff03", textColor: "#000000", win: true 
+            },
+            { 
+                lines: ["SIGUE", "PARTICIPANDO"], 
+                fullName: "Sigue Participando", 
+                color: "#1a1a1a", textColor: "#ffffff", win: false 
+            },
+            { 
+                lines: ["GASEOSA", "DE REGALO"], 
+                fullName: "Gaseosa de Regalo", 
+                color: "#76ff03", textColor: "#000000", win: true 
+            },
+            { 
+                lines: ["SIGUE", "PARTICIPANDO"], 
+                fullName: "Sigue Participando", 
+                color: "#1a1a1a", textColor: "#ffffff", win: false 
+            }
+        ];
+        // --------------------------------------------------------
+
+        const canvas = document.getElementById("wheel");
+        const ctx = canvas.getContext("2d");
+        const spinBtn = document.getElementById("spinBtn");
+        const modal = document.getElementById("resultModal");
+        const numSegments = segments.length;
+        const arcSize = (2 * Math.PI) / numSegments;
+        let currentRotation = 0;
+
+        if (localStorage.getItem("wasabi_played")) {
+            spinBtn.disabled = true;
+            spinBtn.textContent = "YA USÁSTE TU GIRO";
+        }
+
+        function drawWheel() {
+            for (let i = 0; i < numSegments; i++) {
+                const angle = i * arcSize;
+                ctx.beginPath();
+                ctx.fillStyle = segments[i].color;
+                ctx.moveTo(210, 210);
+                ctx.arc(210, 210, 204, angle, angle + arcSize);
+                ctx.lineTo(210, 210);
+                ctx.fill();
+
+                // Línea divisoria entre gajos
+                ctx.strokeStyle = "#0b0b0b";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(210, 210);
+                ctx.rotate(angle + arcSize / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = segments[i].textColor;
+                ctx.font = "bold 11.5px sans-serif";
+                
+                const lines = segments[i].lines;
+                const lineHeight = 13;
+                const startY = -((lines.length - 1) * lineHeight) / 2 + 4;
+                
+                lines.forEach((line, idx) => {
+                    ctx.fillText(line, 192, startY + (idx * lineHeight));
+                });
+
+                ctx.restore();
+            }
+        }
+
+        drawWheel();
+
+        spinBtn.addEventListener("click", () => {
+            spinBtn.disabled = true;
+            const extraSpins = 5 + Math.floor(Math.random() * 5);
+            const randomDegree = Math.floor(Math.random() * 360);
+            const totalDegree = (extraSpins * 360) + randomDegree;
+            
+            currentRotation += totalDegree;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const actualDeg = currentRotation % 360;
+                const winningAngle = (360 - actualDeg + 270) % 360;
+                const index = Math.floor(winningAngle / (360 / numSegments));
+                const prize = segments[index];
+
+                localStorage.setItem("wasabi_played", "true");
+                showResult(prize);
+            }, 4600);
+        });
+
+        function showResult(prize) {
+            const title = document.getElementById("modalTitle");
+            const text = document.getElementById("modalText");
+            const codeBox = document.getElementById("prizeCode");
+            const waLink = document.getElementById("waLink");
+
+            if (prize.win) {
+                const code = "WSB-" + Math.floor(100 + Math.random() * 900);
+                title.textContent = "¡GANASTE! 🍔🔥";
+                text.innerHTML = `Tu premio es:<br><strong>${prize.fullName}</strong>`;
